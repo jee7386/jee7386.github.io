@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWIND · IP 계약과 캠페인 손익계산기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#141b33;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;line-height:1.55;letter-spacing:-.03em;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1100px;padding:30px 28px 40px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;color:#213dd0;font-weight:750;font-size:14px;letter-spacing:.03em}header small{color:#526183;font-weight:500}
+h1{font-size:clamp(27px,4vw,42px);margin:28px 0 3px;line-height:1.26;letter-spacing:-.055em}p{margin:5px 0 12px;color:#4a5570;font-size:15px}button,input{font:inherit}nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 24px}button{border:1px solid #ccd1e1;background:white;border-radius:24px;padding:8px 17px;font-size:14px;cursor:pointer;color:#203360;font-weight:650}button[aria-pressed=true],button:hover{color:white;background:#213dd0;border-color:#213dd0}
+section{display:grid;grid-template-columns:.95fr 1.13fr;gap:30px;align-items:start}
+aside{border-top:2px solid #141b33}label{padding:12px 0 11px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;font-weight:650;border-bottom:1px solid #d3d8e5;font-size:15px}
+output{font-size:18px;color:#213dd0}input{margin:0;accent-color:#213dd0;width:100%;grid-column:1/-1;cursor:pointer}
+article{background:#101735;color:white;padding:27px 30px}
+.tag{color:#c4ceff;font-size:14px;font-weight:650;letter-spacing:.01em}h2{font-size:clamp(24px,3.9vw,42px);margin:6px 0 12px;line-height:1.25;letter-spacing:-.04em}article p{color:#d8deff}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;font-size:15px;border-top:1px solid #394571}.row b{font-size:17px;text-align:right}
+.meter{height:13px;background:#3e496e;overflow:hidden;margin-top:10px}#fill{height:100%;background:#ddfc84;transition:width .12s}.goal{margin-top:9px;color:#ddfc84;font-size:14px}
+.detail{background:#e7ebff;padding:18px 21px;font-size:15px;line-height:1.65}
+table{border-collapse:collapse;width:100%;text-align:right;margin-top:12px;font-size:15px}th,td{padding:13px 8px;border-bottom:1px solid #d3d8e5}th:first-child,td:first-child{text-align:left}th{font-weight:600;font-size:14px;color:#4a5570}.minus{color:#a02e48}.plus{color:#1b3dc5}
+h3{margin:28px 0 4px;font-size:19px}footer{margin-top:24px;border-top:1px solid #ccd1e1;padding-top:15px}footer p{font-size:13px;margin-top:6px}a{color:#213dd0}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:20px}main{padding:22px 17px}article{padding:23px 19px}header{font-size:12px}nav{gap:5px}button{font-size:13px;padding:8px 12px}th,td{padding:10px 3px;font-size:13px}input{height:22px}label{font-size:14px}.row b{font-size:16px}}
+
+[hidden]{display:none!important}
+main{max-width:1130px}section{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:34px}
+h1{margin-top:20px}nav{margin:18px 0 23px}aside{min-width:0}label{padding:10px 0;min-width:0;gap:4px}
+output{font-weight:700;font-size:16px}input{min-width:0}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:10px 0 5px}
+.choice button{border-radius:5px;line-height:1.4;padding:9px 5px}
+h4{margin:12px 0 0;font-size:14px;font-weight:750;color:#213dd0}
+#contractHint{font-size:13px;line-height:1.55;margin-bottom:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+#outcome{min-width:0;position:sticky;top:15px}
+.royalty,.royalty b{color:#ddfc84}#chargeDetail{margin:0 0 11px;color:#c4ceff;font-size:13px}
+.row b{overflow-wrap:anywhere}article{padding:24px 26px}.row{padding:8px 0}
+.detail{padding:16px 22px}#note{font-weight:650}
+#quick{display:none}#need{line-height:1.55}
+.wrap{overflow:auto}table{min-width:460px}.current{background:#e7ebff;color:#141b33}
+th,.number{font-variant-numeric:tabular-nums}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7689e8;outline-offset:2px}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #213dd0}
+@media(max-width:760px){#outcome{position:static}main{padding:18px 16px 42px}.pair{column-gap:13px}
+section{grid-template-columns:minmax(0,1fr);gap:16px}
+nav{display:grid;grid-template-columns:1fr 1fr;margin:15px 0}nav button{padding:9px 3px}
+#quick{position:sticky;top:0;z-index:2;margin:0 -16px 0;display:flex;align-items:center;justify-content:space-between;padding:11px 16px;gap:8px;font-size:13px;background:#101735;color:white;text-decoration:none}
+#quick b{color:#ddfc84;font-size:16px}#outcome{scroll-margin-top:55px}article{padding:18px}
+th,td{font-size:13px;padding:11px 6px}table{min-width:440px}output{font-size:15px}aside{border:0}
+header small{font-size:11px}.row{font-size:14px}.row b{font-size:15px}}
+@media(max-width:415px){.pair label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px}.pair label output{flex:0 0 auto}
+.pair label input{flex-basis:100%}#quick b{font-size:14px}#quick span{font-size:12px}
+header{letter-spacing:0;font-size:11px}nav button{font-size:12px}}
+@media print{*{print-color-adjust:exact}#quick,nav,input{display:none}#outcome{position:static}section{display:grid;grid-template-columns:.95fr 1fr}article{padding:14px}h1{font-size:27px}h2{font-size:28px}table,footer{break-inside:avoid}}
+</style></head><body><main>
+<header><span>◀◀　PHOTOGRAY　REWIND</span><small>김민지 · 손익 검토</small></header>
+<h1>권리료를 지급한 뒤 얼마가 남을까?</h1>
+<p>개인 네 컷 1회 7,000원 기준입니다. 아래 금액과 요율은 협상 조건을 비교하기 위한 가정입니다. 실제 계약 조건은 공개 자료로 확인되지 않았습니다.</p>
+<nav aria-label="시나리오 불러오기">
+<button data-preset="0" aria-pressed="true">50곳 · 하루 6건</button>
+<button data-preset="1">10곳 · 하루 10건</button>
+<button data-preset="2">50곳 · MG 500만 원</button>
+<button data-preset="3">50곳 · MG 1,000만 원</button>
+</nav>
+<noscript>브라우저에서 자바스크립트를 켜고 파일을 다시 열어 주세요.</noscript>
+<a id="quick" href="#outcome"><span>캠페인 손익</span><b id="shortNet"></b><span>세부 내역 ↓</span></a>
+<section>
+<aside>
+<h4>01　계약 방식</h4>
+<div class="choice" role="group" aria-label="계약 방식 선택">
+<button data-kind="share" aria-pressed="true">매출 연동</button>
+<button data-kind="mg">최소보장금 + 매출 연동</button>
+<button data-kind="paid">촬영 건당</button>
+<button data-kind="flat">기간 정액</button>
+</div>
+<label for="rate" id="box-rate">총결제액 기준 로열티율<output for="rate" id="v-rate">10%</output><input type="range" min="0" max="100" value="10" step="0.1" id="rate" aria-label="총결제액 기준 로열티율"></label>
+<label for="mg" id="box-mg" hidden>최소보장금(MG)<output for="mg" id="v-mg">500만 원</output><input type="range" min="0" max="5000" value="500" step="10" id="mg" aria-label="최소보장금(MG)"></label>
+<label for="each" id="box-each" hidden>유료 촬영 1건당 권리료<output for="each" id="v-each">700원</output><input type="range" min="0" max="7000" value="700" step="50" id="each" aria-label="유료 촬영 1건당 권리료"></label>
+<label for="flat" id="box-flat" hidden>캠페인 전체 고정 사용료<output for="flat" id="v-flat">300만 원</output><input type="range" min="0" max="5000" value="300" step="10" id="flat" aria-label="캠페인 전체 고정 사용료"></label>
+<p id="contractHint"></p><h4>02　판매 조건</h4><div class="pair"><label for="stores" id="box-stores">운영 매장<output for="stores" id="v-stores">50곳</output><input type="range" min="1" max="254" value="50" step="1" id="stores" aria-label="운영 매장"></label>
+<label for="days" id="box-days">운영 기간<output for="days" id="v-days">14일</output><input type="range" min="1" max="60" value="14" step="1" id="days" aria-label="운영 기간"></label>
+</div><label for="qty" id="box-qty">매장당 하루 유료 촬영<output for="qty" id="v-qty">6건</output><input type="range" min="0" max="50" value="6" step="1" id="qty" aria-label="매장당 하루 유료 촬영"></label>
+<h4>03　권리료를 제외한 손익 조건</h4><label for="unit" id="box-unit">권리료 차감 전 건당 기여액<output for="unit" id="v-unit">3,000원</output><input type="range" min="100" max="7000" value="3000" step="100" id="unit" aria-label="권리료 차감 전 건당 기여액"></label>
+<div class="pair"><label for="base" id="box-base">제작·운영비<output for="base" id="v-base">300만 원</output><input type="range" min="0" max="1500" value="300" step="10" id="base" aria-label="제작·운영비"></label>
+<label for="extra" id="box-extra">홍보·배포비<output for="extra" id="v-extra">200만 원</output><input type="range" min="0" max="5000" value="200" step="10" id="extra" aria-label="홍보·배포비"></label>
+
+</div></aside>
+<div id="outcome" aria-live="polite"><article>
+<div class="tag" id="tag">권리료 차감 후 캠페인 손익</div>
+<h2 id="balance"></h2>
+<p id="need"></p>
+<div class="row">유료 촬영 합계<b id="count"></b></div>
+<div class="row">고객 결제액<b id="gross"></b></div>
+<div class="row">권리료 차감 전 총기여액<b id="margin"></b></div>
+<div class="row">제작·운영비와 홍보·배포비<b id="fixed"></b></div>
+<div class="row royalty">권리자에게 지급할 총액<b id="fee"></b></div>
+<p id="chargeDetail"></p>
+<div class="row">손익분기점<b id="min"></b></div>
+<div class="meter"><div id="fill"></div></div>
+<div class="goal" id="goal"></div>
+</article><div id="note" class="detail"></div></div>
+</section>
+<h3>건당 기여액에 따른 손익 차이</h3>
+<div class="wrap"><table><thead><tr><th>권리료 차감 전</th><th>최소 판매량</th><th>점당 하루 최소</th><th>캠페인 손익</th></tr></thead><tbody id="results"></tbody></table></div>
+<h3>같은 판매량에 최소보장금을 달리하면</h3>
+<p id="mgTitle"></p>
+<div class="wrap"><table><thead><tr><th>최소보장금</th><th>추가 로열티</th><th>권리료 합계</th><th>캠페인 손익</th></tr></thead><tbody id="mgRows"></tbody></table></div>
+<footer>
+<p><b>계산 기준</b>　유료 촬영 1건은 인화 매수와 관계없이 환불과 무료 재출력을 제외한 유효 결제 1회로 봅니다. 건당 기여액은 세금, 매장 정산액, 변동비와 기존 상품의 판매 대체로 줄어든 이익을 반영한 금액입니다. 별도 지급할 IP 권리료는 건당 기여액과 홍보·배포비에서 모두 제외해 주세요.</p>
+<p><b>손익분기점</b>　총기여액에서 제작·운영비, 홍보·배포비, 권리료를 한 번씩 빼고 0원 이상이 되는 최소 판매량입니다. 점포가 매일 같은 건수를 판매한다고 보고 하루 필요 건수를 올림합니다. 캠페인 손익과 회사 전체의 순이익은 다릅니다.</p>
+<p><b>정산 범위</b>　이 계산기의 권리료는 포토그레이가 소속사 등 계약 상대에게 지급하는 금액입니다. 멤버 개인 몫은 소속사와의 계약에 따라 달라집니다. 실제 계약에서는 부가세와 환불 공제, 총매출과 순매출 중 기준, 권리 범위, 지급 시기를 확인하세요. 월별 매출 집계와 월정액은 별개입니다.</p>
+<p>매장 수 상한은 2026년 12월 28일 <a href="https://photogray.com/photodb/board.php?bo_table=store" target="_blank" rel="noopener">포토그레이 국내 매장 안내</a>의 등록 건수입니다. 실제 참여 매장은 따로 확인해야 합니다.　<a href="https://welcon.kocca.kr/ko/business/faq" target="_blank" rel="noopener">한국콘텐츠진흥원 라이선스 정산 안내</a></p>
+</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=v=>v.toLocaleString('ko-KR');
+const cash=v=>(v<0?'−':'')+((v&&v%10000===0)?fmt(Math.abs(v)/10000)+'만 원':fmt(Math.abs(v))+'원');
+const set=(key,value)=>$(key).textContent=value;
+const count=v=>Number.isFinite(v)?fmt(v)+'건':'회수 불가';
+const netStr=n=>n===0?'손익 0원':cash(Math.abs(n))+(n>0?' 흑자':' 적자');
+const styleProfit=n=>'<td class="'+(n<0?'minus':'plus')+'">'+(n>0?'+':'')+cash(n)+'</td>';
+const fields=['stores','qty','days','unit','base','extra','rate','mg','each','flat'];
+const hints={
+ share:'유료 촬영 총결제액에 계약 요율을 곱합니다. 월별로 판매량을 모아 정산할 수도 있습니다.',
+ mg:'반환하지 않는 최소보장금(MG)을 먼저 지급합니다. 누적 로열티가 MG를 넘으면 그 차액만 추가로 지급합니다.',
+ paid:'인화지가 두 장 나와도 유료 촬영 1회에 한 번만 지급한다고 가정합니다.',
+ flat:'운영 기간 전체에 적용하는 일시금입니다. 판매량이 달라져도 고정 사용료가 유지됩니다.'
+};
+const modes={share:'매출 연동',mg:'최소보장금 + 매출 연동',paid:'촬영 건당',flat:'기간 정액'};
+const defaultInputs={stores:50,qty:6,days:14,unit:3000,base:300,extra:200,rate:10,mg:500,each:700,flat:300,kind:'share'};
+const presets=[defaultInputs,{...defaultInputs,stores:10,qty:10},{...defaultInputs,kind:'mg'},{...defaultInputs,kind:'mg',mg:1000}];
+let kind='share';
+function model({stores,qty,days,unit,base,extra,kind,rate,mg,each,flat}){
+ const n=stores*days*qty, gross=n*7000, margin=n*unit, fixed=(base+extra)*10000;
+ const per=kind==='paid'?each:kind==='flat'?0:Math.round(70*rate);
+ const guaranteed=kind==='mg'?mg*10000:kind==='flat'?flat*10000:0;
+ const running=per*n, fee=Math.max(guaranteed,running), above=Math.max(0,running-guaranteed);
+ const net=margin-fixed-fee;
+ // Both the guaranteed floor and the running royalty must leave a nonnegative balance.
+ const minFloor=Math.ceil((fixed+guaranteed)/unit);
+ const minRunning=unit>per?Math.ceil(fixed/(unit-per)):unit===per&&fixed===0?0:Infinity;
+ const min=Math.max(minFloor,minRunning);
+ const day=Math.ceil(min/(stores*days));
+ return {n,gross,margin,fixed,per,running,guaranteed,fee,above,net,min,day,cap:margin-fixed};
+}
+function refresh(){
+ const p={kind};
+ for(const id of fields)p[id]=Number($(id).value);
+ const t=model(p);
+ const visible={rate:kind==='share'||kind==='mg',mg:kind==='mg',each:kind==='paid',flat:kind==='flat'};
+ Object.entries(visible).forEach(([id,on])=>$('box-'+id).hidden=!on);
+ const shown=[p.stores+'곳',p.qty+'건',p.days+'일',fmt(p.unit)+'원',cash(p.base*10000),cash(p.extra*10000),fmt(p.rate)+'%',cash(p.mg*10000),fmt(p.each)+'원',cash(p.flat*10000)];
+ fields.forEach((id,i)=>{set('v-'+id,shown[i]);$(id).setAttribute('aria-valuetext',shown[i])});
+ document.querySelectorAll('[data-preset]').forEach(btn=>btn.setAttribute('aria-pressed',String(Object.entries(presets[+btn.dataset.preset]).every(([k,v])=>visible[k]===false||p[k]===v))));
+ document.querySelectorAll('[data-kind]').forEach(btn=>btn.setAttribute('aria-pressed',String(kind===btn.dataset.kind)));
+ set('contractHint',hints[kind]);
+ set('tag',modes[kind]+'　/　권리료 차감 후 캠페인 손익');
+ for(const id of ['balance','shortNet']){
+  set(id,netStr(t.net));$(id).style.color=t.net<0?'#ffb4cb':'#ddfc84';
+ }
+ const feasible=Number.isFinite(t.min);
+ set('need',!feasible?'판매량을 늘려도 비용을 회수할 수 없습니다. 건당 권리료와 기여액을 다시 확인하세요.':t.min===0?'고정비와 최소 지급액이 없어 판매 전부터 손실이 없습니다.':'비용을 회수하려면 '+p.stores+'곳에서 '+p.days+'일간 점당 하루 '+count(t.day)+'씩 팔아야 합니다.');
+ set('count',count(t.n));set('gross',cash(t.gross));set('margin',cash(t.margin));set('fixed',cash(t.fixed));set('fee',cash(t.fee));set('min',count(t.min));
+ const explain={
+ share:cash(t.gross)+' × '+p.rate+'%　·　유료 촬영당 '+cash(t.per),
+ mg:'최소보장금 '+cash(t.guaranteed)+' + 초과분 '+cash(t.above)+'　·　매출 연동액 '+cash(t.running),
+ paid:count(t.n)+' × '+cash(t.per),
+ flat:'전체 '+p.days+'일에 적용하는 고정 사용료'
+ };
+ set('chargeDetail',explain[kind]);
+ $('fill').style.width=(!feasible?0:t.min===0?100:Math.min(100,100*t.n/t.min))+'%';
+ set('goal',!feasible?'건당 기여액에서 권리료를 빼면 '+cash(p.unit-t.per)+'입니다.':t.n<t.min?'비용 회수까지 '+count(t.min-t.n)+' 더 필요합니다.':t.n===t.min?'최소 필요 판매량과 같습니다.':'최소 필요 판매량보다 '+count(t.n-t.min)+' 많습니다.');
+ set('note',t.cap<0?'현재 판매량에서는 권리료를 내기 전에도 '+cash(-t.cap)+' 부족합니다.':'현재 판매량에서 손실 없이 지급할 수 있는 권리료 총액의 상한은 '+cash(t.cap)+'입니다.');
+ $('results').innerHTML=[...new Set([2000,3000,p.unit])].sort((a,b)=>a-b).map(unit=>{
+  const z=model({...p,unit});return '<tr class="'+(unit===p.unit?'current':'')+'"><td>'+cash(unit)+' / 건</td><td>'+count(z.min)+'</td><td>'+count(z.day)+'</td>'+styleProfit(z.net)+'</tr>';
+ }).join('');
+ const rate=visible.rate?p.rate:10;
+ set('mgTitle','총결제액의 '+rate+'%를 로열티로 가정한 비교입니다. 누적 로열티가 최소보장금보다 클 때만 초과분을 지급합니다.');
+ $('mgRows').innerHTML=[...new Set([0,300,500,1000,...(kind==='mg'?[p.mg]:[])])].sort((a,b)=>a-b).map(mg=>{
+  const z=model({...p,kind:'mg',mg,rate});return '<tr class="'+((kind==='mg'&&mg===p.mg||kind==='share'&&mg===0)?'current':'')+'"><td>'+cash(z.guaranteed)+'</td><td>'+cash(z.above)+'</td><td>'+cash(z.fee)+'</td>'+styleProfit(z.net)+'</tr>';
+ }).join('');
+}
+document.querySelectorAll('[data-kind]').forEach(btn=>btn.addEventListener('click',()=>{kind=btn.dataset.kind;refresh()}));
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
+ const p=presets[btn.dataset.preset];kind=p.kind;fields.forEach(id=>$(id).value=p[id]);refresh();
+}));
+fields.forEach(id=>$(id).addEventListener('input',refresh));refresh();
+</script></body></html>
